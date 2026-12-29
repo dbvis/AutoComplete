@@ -43,8 +43,9 @@ import org.fife.ui.rsyntaxtextarea.PopupWindowDecorator;
  * @version 1.0
  */
 @SuppressWarnings("checkstyle:MultipleVariableDeclarations")
-class AutoCompletePopupWindow extends JWindow implements CaretListener,
-									ListSelectionListener, MouseListener {
+public class AutoCompletePopupWindow extends JWindow
+	implements CaretListener, // DBVIS-9118 Make public
+	ListSelectionListener, MouseListener {
 
 	/**
 	 * The parent AutoCompletion instance.
@@ -141,7 +142,7 @@ class AutoCompletePopupWindow extends JWindow implements CaretListener,
 	 * @param parent The parent window (hosting the text component).
 	 * @param ac The auto-completion instance.
 	 */
-	AutoCompletePopupWindow(Window parent, final AutoCompletion ac) {
+	public AutoCompletePopupWindow(Window parent, final AutoCompletion ac) { // DBVIS-9118 Make public
 
 		super(parent);
 		ComponentOrientation o = ac.getTextComponentOrientation();
@@ -282,6 +283,38 @@ class AutoCompletePopupWindow extends JWindow implements CaretListener,
 
 	protected void doAutocomplete() {
 		lastLine = ac.refreshPopupWindow();
+	}
+
+
+	/**
+	 * DBVIS-9118 Returns the model of the list of completion choices.
+	 *
+	 * @return The model.
+	 */
+	public CompletionListModel getModel() {
+		return model;
+	}
+
+
+	/**
+	 * DBVIS-9118 Returns the list of completion choices.
+	 *
+	 * @return The list.
+	 * @see #setList(PopupList)
+	 */
+	public PopupList getList() {
+		return list;
+	}
+
+
+	/**
+	 * DBVIS-9118 Sets the list of completion choices.
+	 *
+	 * @param list The new list.  This cannot be <code>null</code>.
+	 * @see #getList()
+	 */
+	public void setList(PopupList list) {
+		this.list = list;
 	}
 
 
@@ -958,6 +991,13 @@ class AutoCompletePopupWindow extends JWindow implements CaretListener,
 		}
 
 		JTextComponent comp = ac.getTextComponent();
+		if (comp==null) { // DBVIS-11585 Seen in telemetry, never reproduced
+			if (AutoCompletion.getDebug()) {
+				System.out.println("PopupWindow: Removing keybindings skipped as text component is null");
+			}
+			return;
+		}
+
 		InputMap im = comp.getInputMap();
 		ActionMap am = comp.getActionMap();
 
@@ -1187,7 +1227,7 @@ class AutoCompletePopupWindow extends JWindow implements CaretListener,
 	/**
 	 * The actual list of completion choices in this popup window.
 	 */
-	private class PopupList extends JList<Completion> {
+	public class PopupList extends JList<Completion> { // DBVIS-9118 Make public
 
 		PopupList(CompletionListModel model) {
 			super(model);

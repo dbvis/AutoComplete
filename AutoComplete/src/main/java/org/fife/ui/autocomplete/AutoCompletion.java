@@ -850,9 +850,25 @@ public class AutoCompletion {
 		return popupWindow != null && popupWindow.isVisible();
 	}
 
-	// Returns the completion popup window, or null if not created yet.
-	AutoCompletePopupWindow getPopupWindow() {
+	/**
+	 * DBVIS-9118 Returns the completion popup window.
+	 *
+	 * @return The popup window, or <code>null</code> if not created yet.
+	 */
+	public AutoCompletePopupWindow getPopupWindow() {
 		return popupWindow;
+	}
+
+
+	/**
+	 * DBVIS-9118 Creates the completion popup window.  Subclasses can override
+	 * this to return a custom popup window.
+	 *
+	 * @param parentWindow The parent window.
+	 * @return The popup window.
+	 */
+	protected AutoCompletePopupWindow createPopupWindow(Window parentWindow) {
+		return new AutoCompletePopupWindow(parentWindow, this);
 	}
 
 
@@ -893,7 +909,7 @@ public class AutoCompletion {
 				(count == 1 && !getAutoCompleteSingleChoices())) {
 
 			if (popupWindow == null) {
-				popupWindow = new AutoCompletePopupWindow(parentWindow, this);
+				popupWindow = createPopupWindow(parentWindow); // DBVIS-9118
 				popupWindowListener.install(popupWindow);
 				// Completion is usually done for code, which is always done
 				// LTR, so make completion stuff RTL only if text component is

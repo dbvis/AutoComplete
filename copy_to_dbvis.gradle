@@ -1,0 +1,42 @@
+// ------------------------------------------------------
+// DBVIS-8070 Copies the jars, and creates a pom, for the dbvis project:
+// autocomplete-<version>.jar -> autocomplete_dbvis.jar
+// autocomplete-<version>-sources.jar -> autocomplete_dbvis-sources.jar
+//
+// Run with: ./gradlew copyToDbvis
+// The target is dbvis.external in ~/.devenv.properties, plus /downloads/autocomplete
+// ------------------------------------------------------
+
+tasks.register('copyToDbvis', Copy) {
+	dependsOn ':AutoComplete:jar', ':AutoComplete:sourcesJar'
+
+	def props = new Properties()
+	file(System.getProperty('user.home') + '/.devenv.properties').withInputStream { props.load(it) }
+	def target = file(props.getProperty('dbvis.external') + '/downloads/autocomplete')
+
+	def pomText = """\
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.fifesoft</groupId>
+  <artifactId>autocomplete_dbvis</artifactId>
+  <version>${version}</version>
+  <licenses>
+    <license>
+      <name>BSD-3-Clause</name>
+      <url>https://github.com/bobbylight/AutoComplete/blob/master/LICENSE.md</url>
+    </license>
+  </licenses>
+</project>"""
+
+	from('AutoComplete/build/libs/') {
+		include "autocomplete-${version}.jar", "autocomplete-${version}-sources.jar"
+		rename "-${version}", '_dbvis'
+	}
+	into target
+	doLast {
+		new File(target, 'autocomplete_dbvis.pom').text = pomText
+		println "Copied autocomplete ${version} to ${target}"
+	}
+}
